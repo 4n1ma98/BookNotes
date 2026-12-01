@@ -48,6 +48,13 @@ export function App() {
   const [toast, setToast] = useState(null);
 
   const toastTimerRef = useRef(null);
+  const mainScrollRef = useRef(null);
+
+  useEffect(() => {
+    if (mainScrollRef.current) {
+      mainScrollRef.current.scrollTop = 0;
+    }
+  }, [activeTab]);
 
   const commitDataState = useCallback((nextState) => {
     dataStateRef.current = nextState;
@@ -429,11 +436,13 @@ export function App() {
     [editingBook, dataState.escritos]
   );
 
+  const showFab = activeTab === 'inicio' && dataState.libros.length > 0;
+
   return (
-    <div className="min-h-[100dvh] flex flex-col">
+    <div className="h-[100dvh] flex flex-col overflow-hidden">
       {/* CABECERA FIJA COMPACTA */}
       <header
-        className="sticky top-0 z-30 border-b safe-top"
+        className="shrink-0 z-30 border-b safe-top"
         style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border)' }}
       >
         <div className="max-w-xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
@@ -506,91 +515,95 @@ export function App() {
         </div>
       </header>
 
-      {/* CONTENIDO PRINCIPAL */}
-      <main className="flex-1 w-full max-w-xl mx-auto px-4 pt-4 pb-28">
-        {!isHydrated ? (
-          <div className="py-16 text-center text-sm" style={{ color: 'var(--text-secondary)' }}>
-            Cargando biblioteca local...
+      {/* CONTENIDO PRINCIPAL + FAB DENTRO DEL ÁREA SOBRE LA BARRA INFERIOR */}
+      <div className="relative flex-1 min-h-0 flex flex-col">
+        <main ref={mainScrollRef} className="flex-1 overflow-y-auto overscroll-contain">
+          <div className={`w-full max-w-xl mx-auto px-4 pt-4 ${showFab ? 'pb-24' : 'pb-6'}`}>
+            {!isHydrated ? (
+              <div className="py-16 text-center text-sm" style={{ color: 'var(--text-secondary)' }}>
+                Cargando biblioteca local...
+              </div>
+            ) : activeTab === 'inicio' ? (
+              <HomeView
+                libros={dataState.libros}
+                sublibros={dataState.sublibros}
+                escritos={dataState.escritos}
+                selectedBookId={selectedBookId}
+                setSelectedBookId={setSelectedBookId}
+                selectedSublibroId={selectedSublibroId}
+                setSelectedSublibroId={setSelectedSublibroId}
+                selectedUnit={selectedUnit}
+                setSelectedUnit={setSelectedUnit}
+                filterSubunit={filterSubunit}
+                setFilterSubunit={setFilterSubunit}
+                onViewEscrito={(esc, locationLabel) =>
+                  setViewingEscrito({ escrito: esc, locationLabel })
+                }
+                onEditEscrito={(esc) => {
+                  setEditingEscrito(esc);
+                  setWriteModalOpen(true);
+                }}
+                onRequestDeleteEscrito={(esc) =>
+                  setConfirmDialog({
+                    title: '¿Eliminar este escrito?',
+                    message: 'Esta acción eliminará la nota de forma permanente en este dispositivo.',
+                    confirmLabel: 'Eliminar',
+                    onConfirm: () => handleDeleteEscrito(esc)
+                  })
+                }
+              />
+            ) : (
+              <RegisterView
+                libros={dataState.libros}
+                sublibros={dataState.sublibros}
+                escritos={dataState.escritos}
+                onCreateBook={handleCreateBook}
+                onEditBook={(lib) => setEditingBook(lib)}
+                onRequestDeleteBook={(book) => {
+                  const subCount = dataState.sublibros.filter((s) => s.libroId === book.id).length;
+                  const escCount = dataState.escritos.filter((e) => e.libroId === book.id).length;
+                  const details = [];
+                  if (subCount > 0) details.push(`${subCount} ${subCount === 1 ? 'sublibro' : 'sublibros'}`);
+                  if (escCount > 0) details.push(`${escCount} ${escCount === 1 ? 'escrito' : 'escritos'}`);
+                  const cascadeMsg =
+                    details.length > 0
+                      ? `Se eliminarán también ${details.join(' y ')} asociados a este libro. Esta acción no se puede deshacer.`
+                      : 'Esta acción no se puede deshacer.';
+                  setConfirmDialog({
+                    title: `¿Eliminar "${book.nombre}"?`,
+                    message: cascadeMsg,
+                    confirmLabel: 'Eliminar',
+                    onConfirm: () => handleDeleteBook(book)
+                  });
+                }}
+              />
+            )}
           </div>
-        ) : activeTab === 'inicio' ? (
-          <HomeView
-            libros={dataState.libros}
-            sublibros={dataState.sublibros}
-            escritos={dataState.escritos}
-            selectedBookId={selectedBookId}
-            setSelectedBookId={setSelectedBookId}
-            selectedSublibroId={selectedSublibroId}
-            setSelectedSublibroId={setSelectedSublibroId}
-            selectedUnit={selectedUnit}
-            setSelectedUnit={setSelectedUnit}
-            filterSubunit={filterSubunit}
-            setFilterSubunit={setFilterSubunit}
-            onViewEscrito={(esc, locationLabel) =>
-              setViewingEscrito({ escrito: esc, locationLabel })
-            }
-            onEditEscrito={(esc) => {
-              setEditingEscrito(esc);
-              setWriteModalOpen(true);
-            }}
-            onRequestDeleteEscrito={(esc) =>
-              setConfirmDialog({
-                title: '¿Eliminar este escrito?',
-                message: 'Esta acción eliminará la nota de forma permanente en este dispositivo.',
-                confirmLabel: 'Eliminar',
-                onConfirm: () => handleDeleteEscrito(esc)
-              })
-            }
-          />
-        ) : (
-          <RegisterView
-            libros={dataState.libros}
-            sublibros={dataState.sublibros}
-            escritos={dataState.escritos}
-            onCreateBook={handleCreateBook}
-            onEditBook={(lib) => setEditingBook(lib)}
-            onRequestDeleteBook={(book) => {
-              const subCount = dataState.sublibros.filter((s) => s.libroId === book.id).length;
-              const escCount = dataState.escritos.filter((e) => e.libroId === book.id).length;
-              const details = [];
-              if (subCount > 0) details.push(`${subCount} ${subCount === 1 ? 'sublibro' : 'sublibros'}`);
-              if (escCount > 0) details.push(`${escCount} ${escCount === 1 ? 'escrito' : 'escritos'}`);
-              const cascadeMsg =
-                details.length > 0
-                  ? `Se eliminarán también ${details.join(' y ')} asociados a este libro. Esta acción no se puede deshacer.`
-                  : 'Esta acción no se puede deshacer.';
-              setConfirmDialog({
-                title: `¿Eliminar "${book.nombre}"?`,
-                message: cascadeMsg,
-                confirmLabel: 'Eliminar',
-                onConfirm: () => handleDeleteBook(book)
-              });
-            }}
-          />
+        </main>
+
+        {/* BOTÓN FLOTANTE "+ Nuevo escrito" EN INICIO (posicionado respecto al área sobre el footer) */}
+        {showFab && (
+          <div className="absolute bottom-4 right-4 sm:right-[max(1rem,calc(50%-18rem))] z-20 pointer-events-none">
+            <button
+              type="button"
+              onClick={() => {
+                setEditingEscrito(null);
+                setWriteModalOpen(true);
+              }}
+              className="pointer-events-auto min-h-[52px] px-5 rounded-2xl shadow-lg flex items-center gap-2 text-sm font-semibold active:scale-95 transition cursor-pointer"
+              style={{ backgroundColor: 'var(--accent)', color: 'var(--text-on-accent)' }}
+            >
+              <Icons.Plus className="w-5 h-5" />
+              <span>Nuevo escrito</span>
+            </button>
+          </div>
         )}
-      </main>
+      </div>
 
-      {/* BOTÓN FLOTANTE "+ Nuevo escrito" EN INICIO */}
-      {activeTab === 'inicio' && dataState.libros.length > 0 && (
-        <div className="fixed bottom-20 right-4 sm:right-[max(1rem,calc(50%-18rem))] z-30">
-          <button
-            type="button"
-            onClick={() => {
-              setEditingEscrito(null);
-              setWriteModalOpen(true);
-            }}
-            className="min-h-[52px] px-5 rounded-2xl shadow-lg flex items-center gap-2 text-sm font-semibold active:scale-95 transition cursor-pointer"
-            style={{ backgroundColor: 'var(--accent)', color: 'var(--text-on-accent)' }}
-          >
-            <Icons.Plus className="w-5 h-5" />
-            <span>Nuevo escrito</span>
-          </button>
-        </div>
-      )}
-
-      {/* BARRA INFERIOR FIJA (2 PESTAÑAS) */}
+      {/* BARRA INFERIOR FIJA EN EL FLUJO FLEX (2 PESTAÑAS) */}
       <nav
         aria-label="Navegación principal"
-        className="fixed bottom-0 inset-x-0 z-30 border-t safe-bottom"
+        className="shrink-0 z-30 border-t safe-bottom"
         style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border)' }}
       >
         <div className="max-w-xl mx-auto grid grid-cols-2 h-16">

@@ -291,7 +291,7 @@ export function HomeView({
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar en tus escritos..."
+              placeholder="Buscar escritos..."
               className="input-field w-full rounded-xl pl-10 pr-10 text-sm"
             />
             {searchQuery && (
