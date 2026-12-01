@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" data-palette="masculino" data-mode="claro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2C5282" />
+  <title>App para Escritos</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+
+  <!-- Aplicar tema guardado antes del primer renderizado para evitar parpadeos -->
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('app_escritos_prefs_v1');
+        if (raw) {
+          var p = JSON.parse(raw);
+          if (p.palette === 'femenino' || p.palette === 'masculino') {
+            document.documentElement.setAttribute('data-palette', p.palette);
+          }
+          if (p.mode === 'claro' || p.mode === 'oscuro') {
+            document.documentElement.setAttribute('data-mode', p.mode);
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Estilos compilados localmente (Tailwind CSS + Inter local + Tema 2x2) -->
+  <link rel="stylesheet" href="./assets/app.css" />
+  <script src="./assets/app.js" defer></script>
+</head>
+<body class="antialiased">
+  <div id="root"></div>
+</body>
+</html>

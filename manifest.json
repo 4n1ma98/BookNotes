@@ -1,0 +1,17 @@
+{
+  "name": "App para Escritos",
+  "short_name": "Escritos",
+  "description": "Biblioteca local-first para registrar y consultar escritos por libro, página o capítulo.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F3F6FA",
+  "theme_color": "#2C5282",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

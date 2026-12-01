@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">App para Escritos</string>
+    <string name="title_activity_main">App para Escritos</string>
+    <string name="package_name">com.andres.escritos</string>
+    <string name="custom_url_scheme">com.andres.escritos</string>
+</resources>
