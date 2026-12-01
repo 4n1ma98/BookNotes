@@ -1,6 +1,6 @@
 {
   "appId": "com.andres.escritos",
-  "appName": "App para Escritos",
+  "appName": "Escritos",
   "webDir": "www",
   "android": {
     "allowMixedContent": false
