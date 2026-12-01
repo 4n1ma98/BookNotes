@@ -1,19 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#2C5282" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <rect width="108" height="108" rx="24" fill="#2C5282" />
   <path
-    d="M16 19.5A5.5 5.5 0 0 1 21.5 14H28a6 6 0 0 1 6 6v28a5 5 0 0 0-5-5h-7.5A5.5 5.5 0 0 1 16 37.5v-18Z"
+    d="M32 41C32 37.7 34.7 35 38 35H47C50.9 35 54 38.1 54 42V70C52.2 67.8 49.8 66.5 47 66.5H38C34.7 66.5 32 63.8 32 60.5Z"
     fill="none"
     stroke="#FFFFFF"
-    stroke-width="3.5"
+    stroke-width="4"
     stroke-linecap="round"
     stroke-linejoin="round"
   />
   <path
-    d="M48 19.5A5.5 5.5 0 0 0 42.5 14H36a6 6 0 0 0-6 6v28a5 5 0 0 1 5-5h7.5A5.5 5.5 0 0 0 48 37.5v-18Z"
+    d="M76 41C76 37.7 73.3 35 70 35H61C57.1 35 54 38.1 54 42V70C55.8 67.8 58.2 66.5 61 66.5H70C73.3 66.5 76 63.8 76 60.5Z"
     fill="none"
     stroke="#FFFFFF"
-    stroke-width="3.5"
+    stroke-width="4"
     stroke-linecap="round"
     stroke-linejoin="round"
+  />
+  <path
+    d="M38.5 46H47.5M38.5 53.5H45.5M60.5 46H69.5M60.5 53.5H67"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-width="3.2"
+    stroke-linecap="round"
+    opacity="0.9"
   />
 </svg>
